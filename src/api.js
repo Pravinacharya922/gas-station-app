@@ -60,10 +60,30 @@ export async function getStations() {
     return fetch(`${API_URL}/stations`).then(res => res.json());
 }
 
+export async function createStation(capacity, current_amount) {
+    const resp = await fetch(`${API_URL}/stations/create_station`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({capacity, current_amount})
+    });
+    const result = await resp.json();
+    return result;
+}
+
 export async function refillTank(tankNumber, amount) {
     return fetch(`${API_URL}/stations/${tankNumber}/refill`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount })
     });
+}
+
+export async function drainTank(tankNumber, amount) {
+    const resp = await fetch(`${API_URL}/stations/${tankNumber}/drain`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount })
+    });
+
+    return resp.json();
 }

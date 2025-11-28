@@ -192,6 +192,14 @@
   filter: drop-shadow(0 0 2em #61dafbaa);
 }
 
+#capacity {
+  max-width: 1vw;
+}
+
+#curr-capacity {
+  max-width: 1vw;
+}
+
 @keyframes logo-spin {
   from {
     transform: rotate(0deg);
@@ -213,4 +221,36 @@
 
 .read-the-docs {
   color: #888;
+}
+
+.create-station-form {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: nowrap; 
+}
+
+.create-station-form input {
+  width: 120px;  
+  flex: none;    
+}
+
+.create-station-form button {
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+
+.station-drain-form {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ddd;
+}
+
+.station-drain-form input {
+  flex: 1;
+  min-width: 120px;
 }

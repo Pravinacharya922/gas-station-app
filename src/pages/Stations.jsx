@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { getStations, refillTank } from "../api";
+import { createStation, getStations, refillTank, drainTank } from "../api";
 
 export default function Stations() {
   const [stations, setStations] = useState([]);
   const [amounts, setAmounts] = useState({});
   const [loading, setLoading] = useState(false);
   const [refilling, setRefilling] = useState({});
+  const [drainAmounts, setDrainAmounts] = useState({});
+  const [draining, setDraining] = useState({});
   const [message, setMessage] = useState(null);
+  const [formCapacity, setFormCapacity] = useState(null);
+  const [formCurrCap, setFormCurrCap] = useState(null);
 
   async function loadStations() {
     setLoading(true);
@@ -25,7 +29,26 @@ export default function Stations() {
     loadStations();
   }, []);
 
-  async function handleRefill(tankNumber) {
+  async function handleSubmit(e) {
+    e.preventDefault();
+    try {
+      let capacity = Number(formCapacity);
+      let currentCapacity = Number(formCurrCap);
+      if (formCapacity == null || currentCapacity == null || Number.isNaN(capacity) || Number.isNaN(currentCapacity)) { return; }
+
+      if (currentCapacity > capacity) { return; }
+      await createStation(formCapacity, formCurrCap);
+      loadStations();
+      setFormCapacity('');
+      setFormCurrCap('');
+    } catch (e) {
+      console.error(e.message);
+    }
+  }
+
+  async function handleRefill(e, tankNumber) {
+    e.preventDefault();
+
     const amount = Number(amounts[tankNumber] || 0);
     if (!amount) {
       setMessage({ type: "error", text: "Enter a refill amount." });
@@ -46,11 +69,58 @@ export default function Stations() {
     }
   }
 
+  async function handleDrain(tankNumber) {
+    const amount = Number(drainAmounts[tankNumber] || 0);
+    if (!amount) {
+      setMessage({ type: "error", text: "Enter a drain amount." });
+      return;
+    }
+
+    setDraining(prev => ({ ...prev, [tankNumber]: true }));
+    setMessage(null);
+
+    try {
+      await drainTank(tankNumber, amount); 
+      setDrainAmounts(prev => ({ ...prev, [tankNumber]: "" }));
+      await loadStations();
+      setMessage({ type: "success", text: "Tank drained successfully!" });
+    } catch (err) {
+      console.error("Drain failed:", err);
+      setMessage({ type: "error", text: "Drain failed." });
+    } finally {
+      setDraining(prev => ({ ...prev, [tankNumber]: false }));
+    }
+  }
+
+
   return (
     <div>
       <h2>Gas Refill Stations</h2>
 
       {message && <div className={`message ${message.type}`}>{message.text}</div>}
+
+      <form className="form-group create-station-form" onSubmit={(e) => { handleSubmit(e); }}>
+        <label htmlFor="capacity">Capacity: </label>
+        <input
+          type="number"
+          id="capacity"
+          value={formCapacity}
+          min="1"
+          onChange={(e) => setFormCapacity(e.target.value)}
+        />
+
+        <label htmlFor="curr-capacity">Current Capacity: </label>
+        <input
+          type="number"
+          id="curr-capacity"
+          value={formCurrCap}
+          min="0"
+          max={formCapacity || 100}
+          onChange={(e) => setFormCurrCap(e.target.value)}
+        />
+
+        <button id="new-station-btn">Add New Station</button>
+      </form>
 
       {loading ? (
         <div className="loading">Loading stations…</div>
@@ -58,26 +128,57 @@ export default function Stations() {
         <div className="empty-state">No station data available.</div>
       ) : (
         <div>
-          {stations.map((station) => (
+          {stations.map((station) => ( 
             <div key={station.pump_number} className="station-card">
               <h3>Pump #{station.pump_number}</h3>
               <p><strong>Tank Number:</strong> {station.tank_number}</p>
               <p><strong>Capacity:</strong> {Number(station.capacity) ?? "—"} gallons</p>
-              <p><strong>Current Amount:</strong> {Number(station.current_amount) ?? "—"} gallons</p>
+              <p><strong>Current Amount of Fuel In Tank:</strong> {Number(station.current_amount) ?? "—"} gallons</p>
               {station.capacity && station.current_amount && (
-                <p><strong>Usage:</strong> {Math.round((station.current_amount / station.capacity) * 100)}%</p>
+                <p><strong>Fill Level:</strong> {Math.round((station.current_amount / station.capacity) * 100)}%</p>
               )}
-              <div className="station-refill-form">
+              
+              <form className="station-refill-form" onSubmit={(e) => {
+                //if (Number(amounts[station.tankNumber]) > Number(station.capacity) - Number(station.current_amount)) { return; }
+                handleRefill(e, station.tank_number);
+                }}>
                 <input
                   type="number"
+                  min="0"
+                  max={station.capacity - station.current_amount}
                   placeholder="Amount to refill (gallons)"
                   value={amounts[station.tank_number] || ""}
                   onChange={(e) => setAmounts(prev => ({ ...prev, [station.tank_number]: e.target.value }))}
                 />
-                <button onClick={() => handleRefill(station.tank_number)} disabled={!!refilling[station.tank_number]}>
+                <button disabled={!!refilling[station.tank_number]}>
                   {refilling[station.tank_number] ? "Refilling…" : "Refill Tank"}
                 </button>
-              </div>
+              </form>
+
+              <form
+                className="station-drain-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleDrain(station.tank_number);
+                }}
+              >
+                <input
+                  type="number"
+                  min="0"
+                  max={station.current_amount} // cannot drain more than available
+                  placeholder="Amount to drain (gallons)"
+                  value={drainAmounts[station.tank_number] || ""}
+                  onChange={(e) => {
+                    let value = Number(e.target.value);
+                    if (value > station.current_amount) value = station.current_amount;
+                    if (value < 0) value = 0;
+                    setDrainAmounts(prev => ({ ...prev, [station.tank_number]: value }));
+                  }}
+                />
+                <button disabled={!!draining[station.tank_number]}>
+                  {draining[station.tank_number] ? "Draining…" : "Drain Tank"}
+                </button>
+              </form>
             </div>
           ))}
         </div>

@@ -15,13 +15,15 @@ CREATE TABLE IF NOT EXISTS associates (
     hours_worked REAL DEFAULT 0
 );
 
-CREATE TABLE IF NOT EXISTS refill_stations (
-    pump_number INTEGER PRIMARY KEY,
-    tank_number INTEGER UNIQUE
-);
-
-CREATE TABLE IF NOT EXISTS tanks (
-    tank_number INTEGER PRIMARY KEY,
+CREATE TABLE tanks (
+    tank_number INTEGER PRIMARY KEY AUTOINCREMENT,
     capacity REAL,
     current_amount REAL
 );
+
+CREATE TABLE refill_stations (
+    pump_number INTEGER PRIMARY KEY AUTOINCREMENT,
+    tank_number INTEGER UNIQUE NOT NULL,
+    FOREIGN KEY (tank_number) REFERENCES tanks(tank_number)
+);
+
