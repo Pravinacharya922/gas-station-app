@@ -86,7 +86,7 @@ module.exports = function (db) {
     });
 
 
-    router.delete("/station/:pump_number", (req, res) => {
+    router.delete("/delete_station/:pump_number", (req, res) => {
         const { pump_number } = req.params;
 
         if (!pump_number) { return res.status(400).json({ error: "Missing pump_number" }); }

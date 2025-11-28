@@ -70,6 +70,11 @@ export async function createStation(capacity, current_amount) {
     return result;
 }
 
+export async function deleteStation(pumpNumber) {
+    const resp = await fetch(`${API_URL}/stations/delete_station/${pumpNumber}`, {method: "DELETE"});
+    return resp.json();
+}
+
 export async function refillTank(tankNumber, amount) {
     return fetch(`${API_URL}/stations/${tankNumber}/refill`, {
         method: "PUT",

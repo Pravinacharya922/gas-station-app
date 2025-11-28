@@ -254,3 +254,48 @@
   flex: 1;
   min-width: 120px;
 }
+
+.station-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.station-header button {
+  margin-left: auto; 
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.station-header button:hover {
+  background-color: #c82333;
+}
+
+.message {
+  position: relative;
+  padding: 1rem 2rem 1rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.close-message {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+.close-message:hover {
+  background-color: rgba(255, 255, 255, 0.207);
+  border: 1px none white;
+  border-radius: 25px;
+}

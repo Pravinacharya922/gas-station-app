@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createStation, getStations, refillTank, drainTank } from "../api";
+import { createStation, getStations, refillTank, drainTank, deleteStation } from "../api";
 
 export default function Stations() {
   const [stations, setStations] = useState([]);
@@ -41,6 +41,7 @@ export default function Stations() {
       loadStations();
       setFormCapacity('');
       setFormCurrCap('');
+      setMessage({ type: "success", text: "New Tank Created!" });
     } catch (e) {
       console.error(e.message);
     }
@@ -92,12 +93,31 @@ export default function Stations() {
     }
   }
 
+  async function handleDeleteStation(pumpNumber) {
+    const confirmed = window.confirm("Are you sure you want to delete this station?");
+    if (!confirmed) return;
+
+    try {
+      await deleteStation(pumpNumber); 
+      await loadStations();
+      setMessage({ type: "success", text: "Station deleted successfully!" });
+    } catch (err) {
+      console.error(err);
+      setMessage({ type: "error", text: "Failed to delete station." });
+    }
+  }
+
 
   return (
     <div>
       <h2>Gas Refill Stations</h2>
 
-      {message && <div className={`message ${message.type}`}>{message.text}</div>}
+      {message && (
+        <div className={`message ${message.type}`}>
+          {message.text}
+          <button className="close-message" onClick={() => setMessage(null)}>x</button>
+        </div>
+        )}
 
       <form className="form-group create-station-form" onSubmit={(e) => { handleSubmit(e); }}>
         <label htmlFor="capacity">Capacity: </label>
@@ -109,7 +129,7 @@ export default function Stations() {
           onChange={(e) => setFormCapacity(e.target.value)}
         />
 
-        <label htmlFor="curr-capacity">Current Capacity: </label>
+        <label htmlFor="curr-capacity">Current Fill: </label>
         <input
           type="number"
           id="curr-capacity"
@@ -130,7 +150,15 @@ export default function Stations() {
         <div>
           {stations.map((station) => ( 
             <div key={station.pump_number} className="station-card">
-              <h3>Pump #{station.pump_number}</h3>
+              <div className="station-header"> 
+                <h3>Pump #{station.pump_number}</h3>
+                <button
+                  className="delete-btn"
+                  onClick={() => handleDeleteStation(station.pump_number)}
+                >
+                  Delete
+                </button>
+              </div>
               <p><strong>Tank Number:</strong> {station.tank_number}</p>
               <p><strong>Capacity:</strong> {Number(station.capacity) ?? "—"} gallons</p>
               <p><strong>Current Amount of Fuel In Tank:</strong> {Number(station.current_amount) ?? "—"} gallons</p>
