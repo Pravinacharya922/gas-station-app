@@ -30,3 +30,4 @@ async function initDatabase() {
 // Run the init function
 initDatabase();
 
+

@@ -62,3 +62,4 @@ echo "  1. Terminal 1 - Backend:  cd backend && npm start"
 echo "  2. Terminal 2 - Frontend: npm run dev"
 echo "  3. Open browser to http://localhost:5173"
 
+
