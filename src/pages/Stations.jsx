@@ -162,9 +162,10 @@ export default function Stations() {
               <p><strong>Tank Number:</strong> {station.tank_number}</p>
               <p><strong>Capacity:</strong> {Number(station.capacity) ?? "—"} gallons</p>
               <p><strong>Current Amount of Fuel In Tank:</strong> {Number(station.current_amount) ?? "—"} gallons</p>
-              {station.capacity && station.current_amount && (
-                <p><strong>Fill Level:</strong> {Math.round((station.current_amount / station.capacity) * 100)}%</p>
-              )}
+              <p>
+                <strong>Fill Level:</strong> {(station.capacity && station.current_amount) ? `${Math.round((station.current_amount / station.capacity) * 100)}%` : '0%'}
+              </p>
+
               
               <form className="station-refill-form" onSubmit={(e) => {
                 //if (Number(amounts[station.tankNumber]) > Number(station.capacity) - Number(station.current_amount)) { return; }
